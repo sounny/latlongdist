@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test GeoCalc Pro</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>Testing GeoCalc Pro</h1>
+    <div id="test-result"></div>
+    
+    <script src="geodesy.js"></script>
+    <script>
+        // Test the Geodesy library
+        try {
+            const distance = Geodesy.distance(51.5074, -0.1278, 48.8566, 2.3522);
+            document.getElementById('test-result').innerHTML = 
+                '✅ Geodesy library loaded successfully!<br>' +
+                'Distance between London and Paris: ' + (distance/1000).toFixed(2) + ' km';
+        } catch (error) {
+            document.getElementById('test-result').innerHTML = 
+                '❌ Error loading Geodesy library: ' + error.message;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Geodesy | Lat Long Distance Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="learn.css">
+</head>
+<body>
+    <div class="app-container learn-page">
+        
+        <header class="header">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">🌍</div>
+                <div class="logo-text">
+                    <h1>Lat Long Distance Calculator</h1>
+                    <span class="tagline">Precision Geodesy Tools</span>
+                </div>
+            </a>
+            <nav class="nav-tabs">
+                <a href="index.html" class="nav-tab">Calculator</a>
+                <a href="learn.html" class="nav-tab active">Learn</a>
+            </nav>
+            <div class="header-actions">
+              <div class="settings-dropdown">
+                <button class="settings-toggle" id="settingsToggle" title="Settings">⚙️</button>
+                <div class="settings-menu" id="settingsMenu">
+                  <div class="setting-item">
+                    <label>Coordinate Format</label>
+                    <select id="coordFormat">
+                      <option value="dms">DMS (51°30′N)</option>
+                      <option value="dec">Decimal (51.50°)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+            </div>
+        </header>
+
+        <main class="learn-content">
+            <section class="hero-section">
+                <h1>Understanding Geodesy</h1>
+                <p class="subtitle">Learn the mathematics behind latitude/longitude calculations</p>
+            </section>
+
+            <!-- Table of Contents -->
+            <nav class="toc">
+                <h3>📚 Contents</h3>
+                <ul>
+                    <li><a href="#spherical-earth">The Spherical Earth Model</a></li>
+                    <li><a href="#great-circle">Great Circle vs Rhumb Line</a></li>
+                    <li><a href="#haversine">The Haversine Formula</a></li>
+                    <li><a href="#law-of-cosines">Spherical Law of Cosines</a></li>
+                    <li><a href="#equirectangular">Equirectangular Approximation</a></li>
+                    <li><a href="#comparison">Method Comparison</a></li>
+                    <li><a href="#bearings">Understanding Bearings</a></li>
+                    <li><a href="#rhumb-lines">Rhumb Lines Explained</a></li>
+                </ul>
+            </nav>
+
+            <!-- Spherical Earth -->
+            <article class="learn-article" id="spherical-earth">
+                <h2>🌐 The Spherical Earth Model</h2>
+                <div class="article-content">
+                    <p>All calculations in GeoCalc Pro use a <strong>spherical Earth model</strong>, which treats our planet as a perfect sphere. While the Earth is actually slightly <em>ellipsoidal</em> (flattened at the poles), the spherical model is accurate enough for most purposes.</p>
+                    
+                    <div class="info-box">
+                        <h4>📊 Earth's Dimensions</h4>
+                        <ul>
+                            <li><strong>Equatorial radius:</strong> ~6,378 km</li>
+                            <li><strong>Polar radius:</strong> ~6,357 km</li>
+                            <li><strong>Mean radius (used here):</strong> 6,371 km</li>
+                        </ul>
+                    </div>
+                    
+                    <p>Using a spherical model introduces errors typically <strong>up to 0.3%</strong>, which translates to about 3 meters per kilometer. For aviation, sailing, and most geographic applications, this is perfectly acceptable. For surveying or precision geodesy, ellipsoidal formulas (like Vincenty's) would be used instead.</p>
+                    
+                    <div class="callout warning">
+                        <span class="callout-icon">⚠️</span>
+                        <p>The 0.3% error is most pronounced when measuring distances that cross the equator or span large latitude differences.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Great Circle vs Rhumb -->
+            <article class="learn-article" id="great-circle">
+                <h2>🛤️ Great Circle vs Rhumb Line</h2>
+                <div class="article-content">
+                    <p>There are two fundamentally different ways to travel between two points on Earth:</p>
+                    
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h4>🔵 Great Circle (Orthodrome)</h4>
+                            <p>The <strong>shortest path</strong> between two points on a sphere. A great circle is any circle that divides the sphere into two equal hemispheres.</p>
+                            <ul class="pros-cons">
+                                <li class="pro">✓ Shortest distance</li>
+                                <li class="pro">✓ Saves fuel/time</li>
+                                <li class="con">✗ Bearing constantly changes</li>
+                                <li class="con">✗ Harder to navigate manually</li>
+                            </ul>
+                        </div>
+                        <div class="comparison-card">
+                            <h4>🟠 Rhumb Line (Loxodrome)</h4>
+                            <p>A path of <strong>constant bearing</strong> that crosses all meridians at the same angle. Appears as a straight line on a Mercator projection.</p>
+                            <ul class="pros-cons">
+                                <li class="pro">✓ Constant compass heading</li>
+                                <li class="pro">✓ Easy to navigate</li>
+                                <li class="con">✗ Longer distance</li>
+                                <li class="con">✗ Spirals toward poles</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <h4>📍 Real-World Example: London to New York</h4>
+                        <p>A great circle route from London to New York curves northward over the Atlantic, passing near Greenland. This saves about <strong>4%</strong> compared to following a constant heading (rhumb line).</p>
+                        <p>For aviation, that 4% translates to significant fuel savings. But for a sailing vessel in the 18th century, following a constant compass bearing was far more practical!</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Haversine Formula -->
+            <article class="learn-article" id="haversine">
+                <h2>📐 The Haversine Formula</h2>
+                <div class="article-content">
+                    <p>The haversine formula calculates great-circle distances between two points on a sphere. It's the most commonly used formula for this purpose due to its <strong>numerical stability</strong>.</p>
+                    
+                    <div class="formula-display">
+                        <h4>The Formula</h4>
+                        <div class="formula-math">
+                            <p>a = sin²(Δφ/2) + cos(φ₁) · cos(φ₂) · sin²(Δλ/2)</p>
+                            <p>c = 2 · atan2(√a, √(1−a))</p>
+                            <p>d = R · c</p>
+                        </div>
+                        <div class="formula-legend">
+                            <p><strong>Where:</strong></p>
+                            <ul>
+                                <li>φ = latitude (in radians)</li>
+                                <li>λ = longitude (in radians)</li>
+                                <li>Δφ = difference in latitudes</li>
+                                <li>Δλ = difference in longitudes</li>
+                                <li>R = Earth's radius (6,371 km)</li>
+                                <li>d = distance between points</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="history-box">
+                        <h4>📜 Historical Note</h4>
+                        <p>The name "haversine" comes from "half-versed-sine": <code>hav(θ) = sin²(θ/2) = (1−cos(θ))/2</code></p>
+                        <p>In the age of log tables, navigators used the haversine because it kept all values positive (no logarithms of negative numbers!) and avoided expensive addition operations. Roger Sinnott popularized this formula in 1984 in <em>Sky & Telescope</em> magazine, showing it could accurately calculate the tiny angular separation between the stars Mizar and Alcor.</p>
+                    </div>
+
+                    <div class="code-block">
+                        <h4>JavaScript Implementation</h4>
+                        <pre><code>const R = 6371e3; // Earth's radius in meters
+const φ1 = lat1 * Math.PI/180;
+const φ2 = lat2 * Math.PI/180;
+const Δφ = (lat2-lat1) * Math.PI/180;
+const Δλ = (lon2-lon1) * Math.PI/180;
+
+const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+          Math.cos(φ1) * Math.cos(φ2) *
+          Math.sin(Δλ/2) * Math.sin(Δλ/2);
+const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+const distance = R * c; // in meters</code></pre>
+                    </div>
+
+                    <div class="callout success">
+                        <span class="callout-icon">✅</span>
+                        <p><strong>Why use haversine?</strong> It remains numerically stable even at very small distances (a few meters), where other formulas may suffer from rounding errors.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Law of Cosines -->
+            <article class="learn-article" id="law-of-cosines">
+                <h2>📏 Spherical Law of Cosines</h2>
+                <div class="article-content">
+                    <p>A simpler alternative to the haversine formula, the spherical law of cosines can be expressed in a single line:</p>
+                    
+                    <div class="formula-display">
+                        <div class="formula-math">
+                            <p>d = acos(sin(φ₁) · sin(φ₂) + cos(φ₁) · cos(φ₂) · cos(Δλ)) · R</p>
+                        </div>
+                    </div>
+
+                    <p>Modern computers use IEEE 754 64-bit floating-point arithmetic, providing 15 significant figures of precision. This makes the law of cosines accurate down to distances of just a few meters.</p>
+
+                    <div class="comparison-table">
+                        <h4>Haversine vs Law of Cosines</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aspect</th>
+                                    <th>Haversine</th>
+                                    <th>Law of Cosines</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Code complexity</td>
+                                    <td>More complex</td>
+                                    <td>Single line</td>
+                                </tr>
+                                <tr>
+                                    <td>Trig functions</td>
+                                    <td>7 trig + 2 sqrt</td>
+                                    <td>6 trig functions</td>
+                                </tr>
+                                <tr>
+                                    <td>Small distances</td>
+                                    <td>Excellent</td>
+                                    <td>Good (with 64-bit)</td>
+                                </tr>
+                                <tr>
+                                    <td>Speed</td>
+                                    <td>Slightly faster</td>
+                                    <td>Slightly slower</td>
+                                </tr>
+                                <tr>
+                                    <td>Historical use</td>
+                                    <td>Navigation era</td>
+                                    <td>Modern computing</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="callout info">
+                        <span class="callout-icon">💡</span>
+                        <p>For most modern applications, both formulas give identical results. The haversine is preferred when you need guaranteed accuracy at very small distances or when working with lower-precision arithmetic.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Equirectangular -->
+            <article class="learn-article" id="equirectangular">
+                <h2>⚡ Equirectangular Approximation</h2>
+                <div class="article-content">
+                    <p>When performance matters more than precision, the equirectangular approximation offers a <strong>much faster</strong> alternative using simple Pythagorean geometry:</p>
+                    
+                    <div class="formula-display">
+                        <div class="formula-math">
+                            <p>x = Δλ · cos(φₘ)</p>
+                            <p>y = Δφ</p>
+                            <p>d = R · √(x² + y²)</p>
+                        </div>
+                        <p class="formula-note">Where φₘ = (φ₁ + φ₂) / 2 is the mean latitude</p>
+                    </div>
+
+                    <p>This approximation treats the Earth as flat locally, projecting onto an equirectangular plane. It uses only <strong>one trig function and one square root</strong>, making it extremely fast.</p>
+
+                    <div class="callout warning">
+                        <span class="callout-icon">⚠️</span>
+                        <div>
+                            <p><strong>When NOT to use this:</strong></p>
+                            <ul>
+                                <li>Distances over ~100 km</li>
+                                <li>Near the poles</li>
+                                <li>When crossing the antimeridian</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="use-cases">
+                        <h4>✅ Good Use Cases</h4>
+                        <ul>
+                            <li>Finding nearby restaurants within a city</li>
+                            <li>Sorting thousands of points by distance</li>
+                            <li>Real-time location filtering</li>
+                            <li>Initial filtering before precise calculation</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Comparison -->
+            <article class="learn-article" id="comparison">
+                <h2>📊 Method Comparison</h2>
+                <div class="article-content">
+                    <p>Choose the right method for your use case:</p>
+                    
+                    <div class="method-comparison">
+                        <div class="method-card recommended">
+                            <div class="method-badge">Recommended</div>
+                            <h4>🎯 Haversine</h4>
+                            <p>Best all-around choice for geographic applications.</p>
+                            <div class="method-stats">
+                                <span class="stat"><strong>Accuracy:</strong> Excellent</span>
+                                <span class="stat"><strong>Speed:</strong> Fast</span>
+                                <span class="stat"><strong>Range:</strong> Any distance</span>
+                            </div>
+                        </div>
+                        
+                        <div class="method-card">
+                            <h4>📏 Law of Cosines</h4>
+                            <p>Simple one-liner, good for modern systems.</p>
+                            <div class="method-stats">
+                                <span class="stat"><strong>Accuracy:</strong> Very Good</span>
+                                <span class="stat"><strong>Speed:</strong> Fast</span>
+                                <span class="stat"><strong>Range:</strong> > 1 meter</span>
+                            </div>
+                        </div>
+                        
+                        <div class="method-card">
+                            <h4>⚡ Equirectangular</h4>
+                            <p>Ultra-fast for short distances and filtering.</p>
+                            <div class="method-stats">
+                                <span class="stat"><strong>Accuracy:</strong> Good (local)</span>
+                                <span class="stat"><strong>Speed:</strong> Fastest</span>
+                                <span class="stat"><strong>Range:</strong> < 100 km</span>
+                            </div>
+                        </div>
+                        
+                        <div class="method-card">
+                            <h4>🔬 Vincenty</h4>
+                            <p>Ellipsoidal model for surveying precision.</p>
+                            <div class="method-stats">
+                                <span class="stat"><strong>Accuracy:</strong> Sub-mm</span>
+                                <span class="stat"><strong>Speed:</strong> Slower</span>
+                                <span class="stat"><strong>Range:</strong> Any distance</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Bearings -->
+            <article class="learn-article" id="bearings">
+                <h2>🧭 Understanding Bearings</h2>
+                <div class="article-content">
+                    <p>A <strong>bearing</strong> is the direction from one point to another, measured as an angle from north (0°) clockwise to 360°.</p>
+
+                    <div class="bearing-diagram">
+                        <div class="compass-rose">
+                            <div class="direction n">N<br>0°</div>
+                            <div class="direction e">E<br>90°</div>
+                            <div class="direction s">S<br>180°</div>
+                            <div class="direction w">W<br>270°</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>Initial vs Final Bearing</h4>
+                        <p>On a great circle path, your compass heading <strong>constantly changes</strong> as you travel. The <em>initial bearing</em> is your heading when you start; the <em>final bearing</em> is your heading when you arrive.</p>
+                        <p><strong>Example:</strong> Flying from Baghdad (35°N, 45°E) to Osaka (35°N, 135°E) - both at the same latitude - you start heading 60° (ENE) but arrive heading 120° (ESE)!</p>
+                    </div>
+
+                    <div class="formula-display">
+                        <h4>Initial Bearing Formula</h4>
+                        <div class="formula-math">
+                            <p>θ = atan2(sin(Δλ) · cos(φ₂), cos(φ₁) · sin(φ₂) − sin(φ₁) · cos(φ₂) · cos(Δλ))</p>
+                        </div>
+                        <p class="formula-note">Result is in radians; convert to degrees and normalize to 0-360°</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Rhumb Lines -->
+            <article class="learn-article" id="rhumb-lines">
+                <h2>🗺️ Rhumb Lines Explained</h2>
+                <div class="article-content">
+                    <p>Also called <strong>loxodromes</strong>, rhumb lines were essential for navigation before GPS. A rhumb line maintains a constant compass bearing, making it easy to follow with just a compass.</p>
+
+                    <div class="fact-box">
+                        <h4>🔑 Key Insight: Isometric Latitude</h4>
+                        <p>Rhumb line calculations use the <strong>inverse Gudermannian function</strong> to compute the "isometric latitude" (ψ):</p>
+                        <div class="formula-math">
+                            <p>ψ = ln(tan(π/4 + φ/2))</p>
+                        </div>
+                        <p>This represents the height on a Mercator projection map. Since Mercator projections stretch more at higher latitudes, rhumb lines appear as straight lines on these maps!</p>
+                    </div>
+
+                    <div class="example-box">
+                        <h4>📍 Extreme Example: New York to Beijing</h4>
+                        <p>The rhumb line distance is about <strong>30% longer</strong> than the great circle route - one of the most extreme differences possible for a practical route.</p>
+                        <p>For aviation, this would mean burning significantly more fuel. But for historical sailing, the simplicity of following a constant bearing often outweighed the extra distance.</p>
+                    </div>
+
+                    <div class="callout info">
+                        <span class="callout-icon">🌀</span>
+                        <p><strong>Polar Spiral:</strong> If you follow a rhumb line at a constant bearing (other than exactly N/S or E/W), you'll spiral toward one of the poles, never quite reaching it!</p>
+                    </div>
+
+                    <div class="callout warning" style="margin-top: 1rem;">
+                        <span class="callout-icon">⚠️</span>
+                        <p><strong>Midpoint Confusion:</strong> A common mistake is to simply average the latitude and longitude of two points: <code>((lat1+lat2)/2, (lon1+lon2)/2)</code>. This actually gives the midpoint along a <strong>Rhumb Line</strong>, NOT the geodesic midpoint calculated by this tool.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- References -->
+            <article class="learn-article" id="references">
+                <h2>📚 References & Further Reading</h2>
+                <div class="article-content">
+                    <ul class="reference-list">
+                        <li>
+                            <a href="https://www.movable-type.co.uk/scripts/latlong.html" target="_blank">Movable Type Scripts - Calculate distance, bearing and more</a>
+                            <span class="ref-author">Chris Veness</span>
+                        </li>
+                        <li>
+                            <a href="https://en.wikipedia.org/wiki/Haversine_formula" target="_blank">Wikipedia - Haversine Formula</a>
+                        </li>
+                        <li>
+                            <a href="https://www.edwilliams.org/avform.htm" target="_blank">Aviation Formulary</a>
+                            <span class="ref-author">Ed Williams</span>
+                        </li>
+                        <li>
+                            <a href="https://en.wikipedia.org/wiki/Rhumb_line" target="_blank">Wikipedia - Rhumb Line (Loxodrome)</a>
+                        </li>
+                    </ul>
+                </div>
+            </article>
+        </main>
+
+        <footer class="footer">
+            <p>Built with ❤️ by <strong><a href="https://sounny.github.io" target="_blank">Dr. Sounny</a></strong> | Based on <a href="https://www.movable-type.co.uk/scripts/latlong.html" target="_blank">Movable Type Scripts</a> by Chris Veness</p>
+        </footer>
+    </div>
+
+    <script src="geodesy.js"></script>
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.toc a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = document.querySelector(link.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

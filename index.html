@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lat Long Distance Calculator | Advanced Latitude/Longitude Calculator</title>
+    <meta
+      name="description"
+      content="Calculate distances, bearings, midpoints between lat/long points."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="header">
+        <div class="logo">
+          <div class="logo-icon">🌍</div>
+          <div class="logo-text">
+            <h1>Lat Long Distance Calculator</h1>
+            <span class="tagline">Precision Geodesy Tools</span>
+          </div>
+        </div>
+        <nav class="nav-tabs">
+          <button class="nav-tab active" data-tab="distance">Distance</button>
+          <button class="nav-tab" data-tab="bearing">Bearing</button>
+          <button class="nav-tab" data-tab="destination">Destination</button>
+          <button class="nav-tab" data-tab="midpoint">Midpoint</button>
+          <button class="nav-tab" data-tab="intersection">Intersection</button>
+          <button class="nav-tab" data-tab="rhumb">Rhumb Line</button>
+          <a href="learn.html" class="nav-tab learn-link">📚 Learn</a>
+        </nav>
+        <div class="header-actions">
+          <div class="settings-dropdown">
+            <button class="settings-toggle" id="settingsToggle" title="Settings">⚙️</button>
+            <div class="settings-menu" id="settingsMenu">
+              <div class="setting-item">
+                <label>Coordinate Format</label>
+                <select id="coordFormat">
+                  <option value="dms">DMS (51°30′N)</option>
+                  <option value="dec">Decimal (51.50°)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+            🌙
+          </button>
+        </div>
+      </header>
+      <main class="main-content" id="mainContent"></main>
+      <aside class="formula-panel" id="formulaPanel">
+        <div class="panel-header">
+          <h3>📚 Formulas</h3>
+          <button class="panel-toggle" id="toggleFormula">◀</button>
+        </div>
+        <div class="panel-content" id="formulaContent"></div>
+      </aside>
+      <footer class="footer">
+        <p>
+          Built with ❤️ by <strong><a href="https://sounny.github.io" target="_blank">Dr. Sounny</a></strong> | Based on
+          <a
+            href="https://www.movable-type.co.uk/scripts/latlong.html"
+            target="_blank"
+            >Movable Type Scripts</a
+          >
+        </p>
+        <p class="disclaimer">
+          Spherical Earth model (R = 6,371 km). Accuracy within 0.3%.
+        </p>
+      </footer>
+    </div>
+    <div class="toast" id="toast">
+      <span class="toast-message">Copied!</span>
+    </div>
+
+    <!-- Templates -->
+    <template id="tmpl-distance">
+        <div class="section-header">
+            <h2>Great-Circle Distance</h2>
+            <p class="section-description">Calculate the shortest distance between two points using the haversine formula.</p>
+        </div>
+        <div class="calculator-grid">
+            <div class="input-card">
+                <div class="card-header">
+                    <span class="card-icon">📍</span><h3>Point 1 (Origin)</h3>
+                    <button class="btn-xs loc-btn" title="Use My Location" data-target="1">📍 Me</button>
+                </div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat1" value="50°03′59″N"><span class="input-hint">e.g., 51.5072 or 51°30′26″N</span></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon1" value="005°42′53″W"></div>
+            </div>
+            <div class="input-card">
+                <div class="card-header"><span class="card-icon">🎯</span><h3>Point 2 (Destination)</h3></div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat2" value="58°38′38″N"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon2" value="003°04′12″W"></div>
+            </div>
+        </div>
+        <div class="action-bar">
+            <button class="btn-primary calculate-btn" data-calc="distance"><span class="btn-icon">📐</span>Calculate Distance</button>
+            <button class="btn-secondary swap-btn"><span class="btn-icon">🔄</span>Swap Points</button>
+            <button class="btn-secondary clear-btn"><span class="btn-icon">🗑️</span>Clear</button>
+        </div>
+        <div class="results-panel" id="results">
+            <div class="results-header"><h3>📊 Results</h3><button class="copy-btn" title="Copy">📋</button></div>
+            <div class="results-grid">
+                <div class="result-item highlight"><span class="result-label">Distance</span><span class="result-value" id="r-dist">—</span></div>
+                <div class="result-item"><span class="result-label">Initial Bearing</span><span class="result-value" id="r-init">—</span></div>
+                <div class="result-item"><span class="result-label">Final Bearing</span><span class="result-value" id="r-final">—</span></div>
+                <div class="result-item"><span class="result-label">Midpoint</span><span class="result-value" id="r-mid">—</span></div>
+            </div>
+            <div class="unit-toggles"><span class="toggle-label">Units:</span><div class="toggle-group">
+                <button class="unit-btn active" data-unit="km">km</button>
+                <button class="unit-btn" data-unit="mi">mi</button>
+                <button class="unit-btn" data-unit="nm">nm</button>
+                <button class="unit-btn" data-unit="m">m</button>
+            </div></div>
+        </div>
+    </template>
+
+    <template id="tmpl-bearing">
+        <div class="section-header">
+            <h2>Bearing Calculator</h2>
+            <p class="section-description">Calculate initial and final bearings along a great circle path.</p>
+        </div>
+        <div class="calculator-grid">
+            <div class="input-card">
+                <div class="card-header">
+                    <span class="card-icon">📍</span><h3>Start Point</h3>
+                    <button class="btn-xs loc-btn" title="Use My Location" data-target="1">📍 Me</button>
+                </div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat1" value="52.205"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon1" value="0.119"></div>
+            </div>
+            <div class="input-card">
+                <div class="card-header"><span class="card-icon">🎯</span><h3>End Point</h3></div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat2" value="48.857"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon2" value="2.351"></div>
+            </div>
+        </div>
+        <div class="action-bar">
+            <button class="btn-primary calculate-btn" data-calc="bearing"><span class="btn-icon">🧭</span>Calculate Bearing</button>
+            <button class="btn-secondary swap-btn"><span class="btn-icon">🔄</span>Swap Points</button>
+            <button class="btn-secondary clear-btn"><span class="btn-icon">🗑️</span>Clear</button>
+        </div>
+        <div class="results-panel" id="results">
+            <div class="results-header"><h3>📊 Results</h3><button class="copy-btn" title="Copy">📋</button></div>
+            <div class="results-grid">
+                <div class="result-item highlight"><span class="result-label">Initial Bearing</span><span class="result-value" id="r-init">—</span></div>
+                <div class="result-item"><span class="result-label">Final Bearing</span><span class="result-value" id="r-final">—</span></div>
+                <div class="result-item"><span class="result-label">Compass Direction</span><span class="result-value" id="r-compass">—</span></div>
+            </div>
+            <div class="compass-display"><div class="compass">
+                <div class="compass-ring"></div><div class="compass-needle" id="needle"></div><div class="compass-center"></div>
+                <span class="compass-n">N</span><span class="compass-e">E</span><span class="compass-s">S</span><span class="compass-w">W</span>
+            </div></div>
+        </div>
+    </template>
+
+    <template id="tmpl-destination">
+        <div class="section-header">
+            <h2>Destination Point</h2>
+            <p class="section-description">Find where you end up given a start point, bearing, and distance.</p>
+        </div>
+        <div class="calculator-grid">
+            <div class="input-card" style="grid-column: 1/-1">
+                <div class="card-header">
+                    <span class="card-icon">🚀</span><h3>Journey Parameters</h3>
+                    <button class="btn-xs loc-btn" title="Use My Location" data-target="1">📍 Me</button>
+                </div>
+                <div class="input-row">
+                    <div class="input-group"><label>Start Latitude</label><input type="text" id="lat1" value="53°19′14″N"></div>
+                    <div class="input-group"><label>Start Longitude</label><input type="text" id="lon1" value="001°43′47″W"></div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group"><label>Bearing (°)</label><input type="number" id="bearing" value="96.0218" step="0.01"></div>
+                    <div class="input-group"><label>Distance</label><div class="input-with-unit">
+                        <input type="number" id="distance" value="124.8" step="0.1">
+                        <select id="unit"><option value="km" selected>km</option><option value="mi">miles</option><option value="nm">nm</option><option value="m">meters</option></select>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+        <div class="action-bar">
+            <button class="btn-primary calculate-btn" data-calc="destination"><span class="btn-icon">🎯</span>Calculate Destination</button>
+            <button class="btn-secondary clear-btn"><span class="btn-icon">🗑️</span>Clear</button>
+        </div>
+        <div class="results-panel" id="results">
+            <div class="results-header"><h3>📊 Results</h3><button class="copy-btn" title="Copy">📋</button></div>
+            <div class="results-grid">
+                <div class="result-item highlight"><span class="result-label">Destination Point</span><span class="result-value" id="r-dest">—</span></div>
+                <div class="result-item"><span class="result-label">Final Bearing</span><span class="result-value" id="r-final">—</span></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tmpl-midpoint">
+        <div class="section-header">
+            <h2>Midpoint & Intermediate Points</h2>
+            <p class="section-description">Find any point along a great circle path between two locations.</p>
+        </div>
+        <div class="calculator-grid">
+            <div class="input-card">
+                <div class="card-header">
+                    <span class="card-icon">📍</span><h3>Point 1</h3>
+                    <button class="btn-xs loc-btn" title="Use My Location" data-target="1">📍 Me</button>
+                </div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat1" value="52.205"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon1" value="0.119"></div>
+            </div>
+            <div class="input-card">
+                <div class="card-header"><span class="card-icon">🎯</span><h3>Point 2</h3></div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat2" value="48.857"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon2" value="2.351"></div>
+            </div>
+        </div>
+        <div class="intermediate-slider">
+            <label>Fraction along path: <span id="frac-val">0.50</span></label>
+            <input type="range" id="fraction" min="0" max="1" step="0.01" value="0.5">
+            <div class="slider-labels"><span>Point 1</span><span>Midpoint</span><span>Point 2</span></div>
+        </div>
+        <div class="action-bar">
+            <button class="btn-primary calculate-btn" data-calc="midpoint"><span class="btn-icon">📍</span>Calculate Point</button>
+            <button class="btn-secondary swap-btn"><span class="btn-icon">🔄</span>Swap Points</button>
+            <button class="btn-secondary clear-btn"><span class="btn-icon">🗑️</span>Clear</button>
+        </div>
+        <div class="results-panel" id="results">
+            <div class="results-header"><h3>📊 Results</h3><button class="copy-btn" title="Copy">📋</button></div>
+            <div class="results-grid">
+                <div class="result-item highlight"><span class="result-label">Intermediate Point</span><span class="result-value" id="r-mid">—</span></div>
+                <div class="result-item"><span class="result-label">Distance from P1</span><span class="result-value" id="r-d1">—</span></div>
+                <div class="result-item"><span class="result-label">Distance from P2</span><span class="result-value" id="r-d2">—</span></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tmpl-intersection">
+        <div class="section-header">
+            <h2>Path Intersection</h2>
+            <p class="section-description">Find where two great circle paths cross.</p>
+        </div>
+        <div class="calculator-grid">
+            <div class="input-card">
+                <div class="card-header">
+                    <span class="card-icon">➡️</span><h3>Path 1</h3>
+                    <button class="btn-xs loc-btn" title="Use My Location" data-target="1">📍 Me</button>
+                </div>
+                <div class="input-group"><label>Start Latitude</label><input type="text" id="lat1" value="51.8853"></div>
+                <div class="input-group"><label>Start Longitude</label><input type="text" id="lon1" value="0.2545"></div>
+                <div class="input-group"><label>Bearing (°)</label><input type="number" id="brng1" value="108.55" step="0.01"></div>
+            </div>
+            <div class="input-card">
+                <div class="card-header"><span class="card-icon">➡️</span><h3>Path 2</h3></div>
+                <div class="input-group"><label>Start Latitude</label><input type="text" id="lat2" value="49.0034"></div>
+                <div class="input-group"><label>Start Longitude</label><input type="text" id="lon2" value="2.5735"></div>
+                <div class="input-group"><label>Bearing (°)</label><input type="number" id="brng2" value="32.44" step="0.01"></div>
+            </div>
+        </div>
+        <div class="action-bar">
+            <button class="btn-primary calculate-btn" data-calc="intersection"><span class="btn-icon">✖️</span>Find Intersection</button>
+            <button class="btn-secondary clear-btn"><span class="btn-icon">🗑️</span>Clear</button>
+        </div>
+        <div class="results-panel" id="results">
+            <div class="results-header"><h3>📊 Results</h3><button class="copy-btn" title="Copy">📋</button></div>
+            <div class="results-grid">
+                <div class="result-item highlight"><span class="result-label">Intersection Point</span><span class="result-value" id="r-int">—</span></div>
+                <div class="result-item"><span class="result-label">Distance from Path 1</span><span class="result-value" id="r-d1">—</span></div>
+                <div class="result-item"><span class="result-label">Distance from Path 2</span><span class="result-value" id="r-d2">—</span></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tmpl-rhumb">
+        <div class="section-header">
+            <h2>Rhumb Line (Loxodrome)</h2>
+            <p class="section-description">Calculate distance and bearing along a constant-heading rhumb line.</p>
+        </div>
+        <div class="info-banner"><span class="info-icon">💡</span><p>A rhumb line crosses all meridians at the same angle. Easier to navigate but generally longer than a great circle. <strong>Note: (lat1+lat2)/2 gives a point on the Rhumb line, not the Great Circle.</strong></p></div>
+        <div class="calculator-grid">
+            <div class="input-card">
+                <div class="card-header">
+                    <span class="card-icon">📍</span><h3>Point 1</h3>
+                    <button class="btn-xs loc-btn" title="Use My Location" data-target="1">📍 Me</button>
+                </div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat1" value="50°21′59″N"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon1" value="004°08′02″W"></div>
+            </div>
+            <div class="input-card">
+                <div class="card-header"><span class="card-icon">🎯</span><h3>Point 2</h3></div>
+                <div class="input-group"><label>Latitude</label><input type="text" id="lat2" value="42°21′04″N"></div>
+                <div class="input-group"><label>Longitude</label><input type="text" id="lon2" value="071°02′27″W"></div>
+            </div>
+        </div>
+        <div class="action-bar">
+            <button class="btn-primary calculate-btn" data-calc="rhumb"><span class="btn-icon">📐</span>Calculate Rhumb Line</button>
+            <button class="btn-secondary swap-btn"><span class="btn-icon">🔄</span>Swap Points</button>
+            <button class="btn-secondary clear-btn"><span class="btn-icon">🗑️</span>Clear</button>
+        </div>
+        <div class="results-panel" id="results">
+            <div class="results-header"><h3>📊 Results</h3><button class="copy-btn" title="Copy">📋</button></div>
+            <div class="results-grid">
+                <div class="result-item highlight"><span class="result-label">Rhumb Distance</span><span class="result-value" id="r-dist">—</span></div>
+                <div class="result-item"><span class="result-label">Constant Bearing</span><span class="result-value" id="r-brng">—</span></div>
+                <div class="result-item"><span class="result-label">Rhumb Midpoint</span><span class="result-value" id="r-mid">—</span></div>
+                <div class="result-item"><span class="result-label">Great Circle Dist.</span><span class="result-value" id="r-gc">—</span></div>
+            </div>
+            <div class="comparison-bar"><span class="comparison-label">Rhumb is <span id="r-diff">—</span> longer than great circle</span></div>
+        </div>
+    </template>
+
+    <template id="tmpl-formula-distance">
+        <div class="formula-card"><h4>Haversine Formula</h4><div class="formula"><p>a = sin²(Δφ/2) + cos φ₁ · cos φ₂ · sin²(Δλ/2)</p><p>c = 2 · atan2(√a, √(1−a))</p><p>d = R · c</p></div><p class="formula-note">R = 6,371 km (Earth's volumetric mean radius). Note: All angles must be in radians.</p></div>
+    </template>
+    <template id="tmpl-formula-bearing">
+        <div class="formula-card"><h4>Initial Bearing</h4><div class="formula"><p>θ = atan2(sin Δλ · cos φ₂,</p><p>cos φ₁ · sin φ₂ − sin φ₁ · cos φ₂ · cos Δλ)</p></div><p class="formula-note">Angles in radians.</p></div>
+    </template>
+    <template id="tmpl-formula-destination">
+        <div class="formula-card"><h4>Destination Point</h4><div class="formula"><p>φ₂ = asin(sin φ₁ · cos δ + cos φ₁ · sin δ · cos θ)</p><p>λ₂ = λ₁ + atan2(sin θ · sin δ · cos φ₁, cos δ − sin φ₁ · sin φ₂)</p></div><p class="formula-note">δ = d/R (angular distance). Angles in radians.</p></div>
+    </template>
+    <template id="tmpl-formula-midpoint">
+        <div class="formula-card"><h4>Midpoint</h4><div class="formula"><p>Bx = cos φ₂ · cos Δλ</p><p>By = cos φ₂ · sin Δλ</p><p>φₘ = atan2(sin φ₁ + sin φ₂, √((cos φ₁ + Bx)² + By²))</p></div><p class="formula-note">Angles in radians.</p></div>
+    </template>
+    <template id="tmpl-formula-intersection">
+        <div class="formula-card"><h4>Path Intersection</h4><div class="formula"><p>Uses spherical trigonometry to find where two great circle paths cross.</p></div></div>
+    </template>
+    <template id="tmpl-formula-rhumb">
+        <div class="formula-card"><h4>Rhumb Line</h4><div class="formula"><p>Δψ = ln(tan(π/4 + φ₂/2) / tan(π/4 + φ₁/2))</p><p>d = √(Δφ² + q²·Δλ²) · R</p></div><p class="formula-note">ψ = isometric latitude. Angles in radians.</p></div>
+    </template>
+    <script src="geodesy.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
